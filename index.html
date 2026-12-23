@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="My stretches">
+<title>Katie’s Exercise Therapy</title>
+<link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#dcf0ff;--card:#fff;--ink:#17386b;--soft:#48658f;--main:#1769d2;--on:#fff;--sun:#ffd966;--done:#146f68;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--bg:#0f2347;--card:#19335f;--ink:#f0f8ff;--soft:#b9d3f2;--main:#8fd3ff;--on:#0f2347;--done:#7fe3d4;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 17px/1.5 Comfortaa,ui-rounded,system-ui,sans-serif;padding:calc(env(safe-area-inset-top) + 16px) 16px calc(env(safe-area-inset-bottom) + 32px)}
+main{max-width:480px;margin:auto}
+h1{font-size:2.4rem;line-height:1.1;margin:24px 0}
+h2{margin:0 0 4px;font-size:1.3rem}
+button,.link{font:inherit;font-weight:700;border:0;border-radius:14px;padding:13px 18px;background:var(--main);color:var(--on);cursor:pointer;text-decoration:none;display:inline-block}
+.plain{background:none;color:var(--main);padding:10px 0}
+.part{display:block;width:100%;text-align:left;font-size:1.6rem;padding:26px 22px;margin-bottom:12px}
+article{background:var(--card);border-radius:20px;padding:18px;margin-bottom:16px}
+article p{margin:8px 0}
+.soft{color:var(--soft)}
+svg{width:100%;max-height:220px;fill:none;stroke:var(--ink);stroke-width:5;stroke-linecap:round;stroke-linejoin:round}
+.prop{stroke:var(--soft);stroke-width:3}
+.tool{stroke:var(--sun);stroke-width:6}
+.time{font-size:3.5rem;font-weight:700;font-variant-numeric:tabular-nums;text-align:center}
+.status{text-align:center;margin:0 0 10px;font-weight:700}
+.row{display:flex;gap:10px}.row button{flex:1}
+.done{color:var(--done);font-weight:700}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
+.cal button{padding:10px 0;background:var(--card);color:var(--ink)}
+.cal button.did{background:var(--sun);color:#17284a}
+.cal button.sel{outline:3px solid var(--main)}
+h1,h2{color:var(--main);font-weight:700}
+button,.link{border-radius:999px}
+.part{border-radius:28px;background:linear-gradient(135deg,#1769d2,#0a7ea8);color:#fff;box-shadow:0 6px 0 #9fd2f5}
+article{border-radius:28px;border:3px solid #a9d8fb}
+svg{background:rgba(120,195,255,.16);border-radius:20px;margin:8px 0}
+.cal button{border-radius:12px}
+header{text-align:center}header b{display:block;color:var(--main);font-size:1.35rem}header small{display:block;color:var(--soft);font-size:.8rem}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+// ===== EDIT YOUR EXERCISES HERE =====
+// s = seconds, n = sets, side:true = do each side
+// a and b are the two stick-man poses (x y pairs: head, neck, hips,
+// elbow, hand, elbow, hand, knee, foot, knee, foot)
+const PARTS={neck:"Neck",shoulder:"Shoulder",back:"Back",hips:"Hips"};
+const SIT="100 110 75 100 80 120 125 100 120 120 75 115 75 145 125 115 125 145";
+const EX=[
+{p:"neck",name:"Sitting head tilt",s:10,n:3,side:1,how:"Grab the bottom of the chair and sit up. Tilt your ear to your shoulder.",mod:"Push your shoulders down for a greater stretch.",prop:"M65 112H135M70 112V145M130 112V145",a:"100 40 100 60 "+SIT,b:"82 46 100 60 "+SIT},
+{p:"neck",name:"Chest stretch",s:10,n:3,side:1,how:"Place a straight arm against the wall at shoulder height. Turn your body away from your hand until you feel a stretch across your chest.",mod:"Adjust the height of your hand on the wall.",prop:"M160 10V145",a:"115 30 115 50 115 95 137 52 160 52 105 72 103 93 107 120 105 145 123 120 126 145",b:"98 30 103 50 108 95 132 52 160 52 85 70 82 90 103 120 105 145 116 120 126 145"},
+{p:"neck",name:"Trap pinch",s:10,n:3,side:1,how:"Push on your trap with the opposite hand. Look down, then tilt to the opposite side. Do the reverse movement to end the stretch.",mod:"Adjust where you push on your trap.",a:"100 30 100 50 100 95 80 70 112 52 118 75 122 97 90 120 88 145 110 120 112 145",b:"119 42 100 50 100 95 80 70 112 52 118 75 122 97 90 120 88 145 110 120 112 145"},
+{p:"neck",name:"Peanut rolls",s:30,n:3,min:2,how:"Lie flat on the floor with the peanut under your occipital bone (base of your skull). Gently nod your head.",mod:"",tool:"M42 140h16",a:"48 127 65 138 120 140 85 142 105 143 85 142 105 143 145 115 165 143 148 118 170 143",b:"54 124 65 138 120 140 85 142 105 143 85 142 105 143 145 115 165 143 148 118 170 143"},
+{p:"shoulder",name:"Scapular push ups",s:15,n:3,how:"In a push-up position, pull your shoulder blades together. Push them apart and repeat.",mod:"Do it in a plank position.",a:"45 80 62 90 115 112 62 117 62 145 62 117 62 145 145 127 175 143 145 127 175 143",b:"45 94 62 104 115 117 62 124 62 145 62 124 62 145 145 130 175 143 145 130 175 143"},
+{p:"shoulder",name:"Wall angels",s:20,n:3,how:"Put your back to the wall and make a snow angel. Slowly raise your hands into the air, bring them down to shoulder height, and repeat.",mod:"Put your thumbs together at the top, and pinkies at your sides.",a:"100 35 100 55 100 100 70 60 68 35 130 60 132 35 90 122 85 145 110 122 115 145",b:"100 35 100 55 100 100 80 32 92 8 120 32 108 8 90 122 85 145 110 122 115 145"},
+{p:"shoulder",name:"Wall rolls",s:20,n:3,how:"Press a foam roller into the wall with your forearms. Move your shoulders up and down so the roller moves along your forearms. One rep is one up-and-down.",mod:"",prop:"M150 5V145",tool:"M142 54h1",a:"100 40 100 60 95 105 125 78 135 50 125 78 135 50 93 125 90 145 100 125 105 145",b:"105 28 105 48 98 100 130 60 138 25 130 60 138 25 95 123 90 145 102 123 105 145"},
+{p:"shoulder",name:"Spider walks",s:20,n:3,how:"Stand arm’s length from the wall with your fingertips on it. Walk your hands up and down the wall, leaning into it slightly.",mod:"Add a resistance band between your wrists.",prop:"M160 5V145",a:"105 42 102 62 90 105 128 80 160 75 130 85 160 90 85 125 80 145 95 125 100 145",b:"108 40 105 60 90 105 132 45 160 20 135 55 160 38 85 125 80 145 95 125 100 145"},
+{p:"shoulder",name:"Resistance band pulls",s:30,n:3,how:"Secure the band at shoulder height. Stand an arm and a half away, hold the band with your arm out, then pull your fist toward your armpit.",mod:"Sit down and move the band to your new shoulder height.",prop:"M20 20V145",tool:"band",a:"125 30 125 50 128 95 100 52 75 52 130 75 132 97 118 120 112 145 138 120 142 145",b:"125 30 125 50 128 95 150 62 122 58 130 75 132 97 118 120 112 145 138 120 142 145"},
+{p:"back",name:"Cat cows",s:15,n:3,how:"On hands and knees, arch your back. Hold for a moment, then curve it the other way.",mod:"Add a heat pack, or do it in the shower.",bend:[-18,18],a:"50 72 68 90 135 95 68 118 68 143 68 118 68 143 135 143 170 143 135 143 170 143",b:"55 112 68 92 135 95 68 118 68 143 68 118 68 143 135 143 170 143 135 143 170 143"},
+{p:"back",name:"Glute bridges",s:20,n:3,how:"Lie flat on the floor with your knees bent. Push your hips to the sky.",mod:"Hold a resistance band in your hands and lay it over your hips.",a:"40 135 58 140 110 140 80 142 102 143 80 142 102 143 135 108 150 143 135 108 150 143",b:"40 135 58 140 108 112 80 142 102 143 80 142 102 143 140 100 150 143 140 100 150 143"},
+{p:"back",name:"Knee swivels",s:30,n:3,how:"Lie flat on the floor with your knees bent. Lower your knees to one side and touch the floor. Repeat on the other side.",mod:"",top:1,a:"100 20 100 40 100 90 70 55 45 60 130 55 155 60 60 100 80 135 70 110 90 140",b:"100 20 100 40 100 90 70 55 45 60 130 55 155 60 140 100 120 135 130 110 110 140"},
+{p:"back",name:"Bird dog",s:30,n:3,how:"Start on hands and knees. Raise your left arm forward and extend your right leg back. Repeat on the other side.",mod:"",a:"50 82 68 92 130 95 68 118 68 143 68 118 68 143 130 143 165 143 130 143 165 143",b:"48 82 68 92 130 95 40 90 12 86 68 118 68 143 162 95 192 92 130 143 165 143"},
+{p:"hips",name:"Hamstring floss",s:30,n:3,how:"Lie on your back and gently pull your knee to your chest. Extend your knee, then flex your ankle.",mod:"Put a resistance band around your foot and pull.",a:"35 133 52 140 105 140 72 122 92 108 72 122 92 108 90 100 125 100 140 142 175 143",b:"35 133 52 140 105 140 72 122 92 108 72 122 92 108 95 100 92 55 140 142 175 143"},
+{p:"hips",name:"Hip flexor stretch",s:15,n:3,how:"Take a knee and raise both hands above your head. Push your hips forward.",mod:"",a:"90 45 90 65 92 110 90 40 90 18 96 40 96 18 62 112 62 145 105 143 145 143",b:"106 45 106 65 108 112 106 40 106 18 112 40 112 18 66 110 62 145 105 143 145 143"},
+{p:"hips",name:"90-90s",s:20,n:3,how:"Sitting up, make two 90 degree angles with your knees. Switch sides.",mod:"",a:"100 50 100 70 100 120 75 100 60 130 125 100 140 130 60 125 75 145 140 140 165 120",b:"100 50 100 70 100 120 75 100 60 130 125 100 140 130 60 140 35 120 140 125 125 145"},
+{p:"hips",name:"Hip flexor raises",s:20,n:3,how:"Sit up with your legs extended. Place an object beside your ankle. Lift your foot over it and touch the ground.",mod:"Do both legs at the same time.",tool:"M145 143v-10h8v10",a:"60 60 60 80 62 138 70 108 90 130 70 108 90 130 105 140 145 143 110 142 170 143",b:"60 60 60 80 62 138 70 108 90 130 70 108 90 130 102 120 145 108 110 142 170 143"}
+];
+// ===== END OF EXERCISES =====
+
+const app=document.getElementById('app');
+let log={},run=null,audio,month=new Date(),picked;
+try{log=JSON.parse(localStorage.getItem('rehabLog'))||{}}catch(e){}
+const key=d=>d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();
+picked=key(new Date());
+function save(name){const k=key(new Date());(log[k]=log[k]||[]).push(name);try{localStorage.setItem('rehabLog',JSON.stringify(log))}catch(e){}}
+
+// ----- stick man -----
+function draw(i,t){
+ const e=EX[i],A=e.a.split(' '),B=e.b.split(' '),v=A.map((x,j)=>+x+(B[j]-x)*t);
+ const P=j=>v[j*2]+' '+v[j*2+1];
+ const bend=e.bend?e.bend[0]+(e.bend[1]-e.bend[0])*t:0;
+ const spine=`Q${(v[2]+v[4])/2} ${(v[3]+v[5])/2+bend} ${P(2)}`;
+ const tool=e.tool=='band'?`M20 52L${P(4)}`:e.tool;
+ return (e.top?'':'<path class="prop" d="M5 148H195"/>')+
+ (e.prop?`<path class="prop" d="${e.prop}"/>`:'')+
+ (tool?`<path class="tool" d="${tool}"/>`:'')+
+ `<circle cx="${v[0]}" cy="${v[1]}" r="10"/><path d="M${P(1)}${spine}M${P(1)}L${P(3)}L${P(4)}M${P(1)}L${P(5)}L${P(6)}M${P(2)}L${P(7)}L${P(8)}M${P(2)}L${P(9)}L${P(10)}"/>`;
+}
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+setInterval(()=>{
+ const t=still?1:(1-Math.cos(Date.now()/700))/2;
+ document.querySelectorAll('svg[data-i]').forEach(s=>s.innerHTML=draw(s.dataset.i,t));
+},50);
+
+// ----- timer -----
+function beep(){try{const o=audio.createOscillator();o.connect(audio.destination);o.frequency.value=880;o.start();o.stop(audio.currentTime+.25)}catch(e){}}
+const rounds=e=>e.n*(e.side?2:1);
+function label(e,r){return e.side?`Set ${Math.floor(r/2)+1} of ${e.n}, ${r%2?'right':'left'} side`:`Set ${r+1} of ${e.n}${e.min?' (2 is enough)':''}`}
+function panel(i){
+ const e=EX[i],el=document.getElementById('t'+i);if(!el)return;
+ const on=run&&run.i==i;
+ if(!on){el.innerHTML=`<button style="width:100%" onclick="begin(${i})">Start timer</button>`;return}
+ const left=run.end?Math.ceil((run.end-Date.now())/1000):(run.ready?3:e.s);
+ el.innerHTML=`<p class="status">${run.ready&&run.end?'Get ready: ':''}${label(e,run.r)}</p><div class="time">${left}</div><div class="row">`+
+ (run.end?`<button onclick="stop()">Stop</button>`:`<button onclick="go()">Start next set</button>`)+
+ (e.min&&run.r>=e.min&&!run.end?`<button onclick="finish()">Finish</button>`:'')+`</div>`;
+}
+function begin(i){const old=run&&run.i;stop();if(old!=null)panel(old);run={i,r:0};go()}
+function go(){
+ try{audio=audio||new (window.AudioContext||window.webkitAudioContext)();audio.resume()}catch(e){}
+ try{navigator.wakeLock.request('screen').then(l=>{if(run)run.lock=l}).catch(()=>{})}catch(e){}
+ run.ready=true;run.end=Date.now()+3000;panel(run.i);
+ clearInterval(run.id);run.id=setInterval(tick,200);
+}
+function tick(){
+ const e=EX[run.i];
+ if(Date.now()>=run.end){
+  beep();
+  if(run.ready){run.ready=false;run.end=Date.now()+e.s*1000}
+  else{clearInterval(run.id);run.end=0;run.r++;if(run.r>=rounds(e))return finish()}
+ }
+ panel(run.i);
+}
+function stop(){if(!run)return;const i=run.i;clearInterval(run.id);if(run.lock)run.lock.release();run=null;panel(i)}
+function finish(){const i=run.i;save(EX[i].name);stop();document.getElementById('d'+i).textContent='✓ Done today. Saved to your calendar.'}
+
+// ----- pages -----
+function show(){
+ stop();
+ const h=location.hash.slice(1),back='<a class="link plain" href="#">Back to home</a>';
+ if(PARTS[h]){
+  const today=log[key(new Date())]||[];
+  app.innerHTML=back+`<h1>${PARTS[h]}</h1><p>Pick any exercises you want. You don’t have to do them all.</p>`+
+  EX.map((e,i)=>e.p!=h?'':`<article><h2>${e.name}</h2><p class="soft">${e.s} seconds, ${e.min?'2–3':e.n} sets${e.side?' each side':''}</p><svg data-i="${i}" viewBox="0 0 200 155" role="img" aria-label="Stick man doing ${e.name}"></svg><p>${e.how.split('. ').join('.<br>')}</p>${e.mod?`<p class="soft"><b>Modify:</b> ${e.mod}</p>`:''}<p class="done" id="d${i}">${today.includes(e.name)?'✓ Done today':''}</p><div id="t${i}"></div></article>`).join('')+
+  '<p class="soft">Stop if you feel sharp pain, numbness or tingling, and check with your therapist.</p>';
+  EX.forEach((e,i)=>panel(i));
+ }else if(h=='calendar')calendar();
+ else app.innerHTML='<header><b>Katie’s Exercise Therapy</b><small>xoxo from your favourite unlicensed medical professional</small></header><h1>What’s hurting?</h1>'+Object.keys(PARTS).map(k=>`<a class="link part" href="#${k}">${PARTS[k]}</a>`).join('')+'<a class="link plain" href="#calendar">See my calendar</a>';
+ scrollTo(0,0);
+}
+function calendar(){
+ const y=month.getFullYear(),m=month.getMonth();
+ let cells=['S','M','T','W','T','F','S'].map(d=>`<b>${d}</b>`).join('')+'<span></span>'.repeat(new Date(y,m,1).getDay());
+ for(let d=1;d<=new Date(y,m+1,0).getDate();d++){const k=y+'-'+(m+1)+'-'+d;cells+=`<button class="${log[k]?'did':''} ${k==picked?'sel':''}" onclick="picked='${k}';calendar()">${d}</button>`}
+ const list=log[picked]||[],p=picked.split('-');
+ app.innerHTML=`<a class="link plain" href="#">Back to home</a><h1>My calendar</h1><div class="row"><button onclick="turn(-1)" aria-label="Previous month">‹</button><h2 style="flex:3;text-align:center;align-self:center">${month.toLocaleString('en',{month:'long',year:'numeric'})}</h2><button onclick="turn(1)" aria-label="Next month">›</button></div><p></p><div class="cal">${cells}</div><article style="margin-top:16px"><h2>${new Date(p[0],p[1]-1,p[2]).toDateString()}</h2>${list.length?list.map(n=>`<p class="done">✓ ${n}</p>`).join(''):'<p>No exercises recorded on this day.</p>'}</article>`;
+}
+function turn(n){month=new Date(month.getFullYear(),month.getMonth()+n,1);calendar()}
+addEventListener('hashchange',show);
+show();
+</script>
+</body>
+</html>
