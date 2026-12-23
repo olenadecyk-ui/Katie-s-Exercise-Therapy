@@ -43,6 +43,14 @@ header{text-align:center}header b{display:block;color:var(--main);font-size:1.35
 @keyframes twinkle{0%,100%{opacity:.25;transform:scale(.6) rotate(0)}50%{opacity:1;transform:scale(1.15) rotate(20deg)}}
 @media(prefers-color-scheme:dark){.spark{color:#ffd966}}
 @media(prefers-reduced-motion:reduce){.spark{animation:none}}
+.dog{stroke:none;background:none;width:110px;flex:none;height:80px;margin:0;cursor:pointer}
+.woof{fill:var(--main);opacity:0;animation:woof 5s infinite}
+.bark .woof{animation:woof 1s 2}
+.tail{transform-origin:48px 88px;animation:wag .45s ease-in-out infinite alternate}
+@keyframes woof{5%,20%{opacity:1}30%{opacity:0}}
+@keyframes wag{to{transform:rotate(18deg)}}
+@media(prefers-reduced-motion:reduce){.tail,.woof{animation:none}.bark .woof{opacity:1}}
+.hero{display:flex;align-items:center;gap:8px}.hero h1{flex:1;font-size:2rem}
 </style>
 </head>
 <body>
@@ -74,6 +82,46 @@ const EX=[
 {p:"hips",name:"Hip flexor raises",s:20,n:3,how:"Sit up with your legs extended. Place an object beside your ankle. Lift your foot over it and touch the ground.",mod:"Do both legs at the same time.",tool:"M145 143v-10h8v10",a:"60 60 60 80 62 138 70 108 90 130 70 108 90 130 105 140 145 143 110 142 170 143",b:"60 60 60 80 62 138 70 108 90 130 70 108 90 130 102 120 145 108 110 142 170 143"}
 ];
 // ===== END OF EXERCISES =====
+
+// ===== DAILY NOTES: add more lines inside the [ ] =====
+const NOTES=[
+"You go girl!",
+"xoxo -olena",
+"spondylolisthesis? I hardly know her.",
+"woo hoo!",
+"so proud of you",
+"eating it uppppp",
+"slayyyyy",
+"yassss!",
+"#Katielovestherapy",
+"#Katieworkssohard",
+"#Katieisthebest",
+"#Katie4life",
+"#bigtimerush",
+"#5sos",
+"#onedirection",
+"#aponynamedoatmeal",
+];
+// random order, a new one each day, no repeats until all have shown
+function note(){
+ const d=new Date(),day=Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5),n=NOTES.length,list=[...NOTES];
+ let r=Math.floor(day/n)%2147483646+1;
+ for(let i=n-1;i>0;i--){r=r*48271%2147483647;const j=r%(i+1);[list[i],list[j]]=[list[j],list[i]]}
+ return list[day%n];
+}
+// ----- goldendoodle -----
+const c=(x,y,r,f)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f||'#e8b877'}"/>`;
+const DOG=`<svg class="dog" viewBox="0 0 220 160" role="button" aria-label="Big goldendoodle. Tap to bark" onclick="bark()">
+<g transform="matrix(-1 0 0 1 220 0)"><g class="tail">${c(45,82,9)+c(35,70,9)+c(33,56,10)}</g>
+<path d="M68 100l-8 24 6 26h9M84 102v48h9M128 100v50h9M144 98l4 52h9" fill="none" stroke="#d59c58" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+${c(64,94,21)+c(86,90,21)+c(109,91,21)+c(132,89,24)+c(141,70,18)+c(147,53,16)}
+${c(154,37,21)+c(147,19,9)+c(160,17,10)}
+<path d="M160 30q30 0 36 11q2 13-13 14l-24 2z" fill="#f7dcae"/>
+<path d="M175 55q5 11 11 0z" fill="#f08ca0"/>
+${c(166,34,3.5,'#17386b')+c(195,40,5.5,'#17386b')+c(144,35,11,'#d59c58')+c(141,49,11,'#d59c58')+c(143,61,9,'#d59c58')}
+<path d="M136 68q10 14 27 3" fill="none" stroke="#1769d2" stroke-width="7" stroke-linecap="round"/>${c(155,81,5,'#ffd966')}
+</g><text class="woof" x="115" y="35" font-size="19" font-weight="700">woof!</text></svg>`;
+function bark(){const d=document.querySelector('.dog');d.classList.remove('bark');d.getBoundingClientRect();d.classList.add('bark')}
 
 const app=document.getElementById('app');
 let log={},run=null,audio,month=new Date(),picked;
@@ -143,7 +191,7 @@ function show(){
   '<p class="soft">Stop if you feel sharp pain, numbness or tingling, and check with your therapist.</p>';
   EX.forEach((e,i)=>panel(i));
  }else if(h=='calendar')calendar();
- else app.innerHTML='<i class="spark" aria-hidden="true" style="left:5%;top:3%;font-size:22px;animation-delay:0s">✦</i><i class="spark" aria-hidden="true" style="left:88%;top:6%;font-size:30px;animation-delay:0.7s">✦</i><i class="spark" aria-hidden="true" style="left:12%;top:17%;font-size:14px;animation-delay:1.4s">✦</i><i class="spark" aria-hidden="true" style="left:78%;top:19%;font-size:18px;animation-delay:0.3s">✦</i><i class="spark" aria-hidden="true" style="left:93%;top:42%;font-size:14px;animation-delay:1.8s">✦</i><i class="spark" aria-hidden="true" style="left:3%;top:55%;font-size:20px;animation-delay:1s">✦</i><i class="spark" aria-hidden="true" style="left:84%;top:84%;font-size:24px;animation-delay:1.5s">✦</i><i class="spark" aria-hidden="true" style="left:10%;top:88%;font-size:16px;animation-delay:0.5s">✦</i><i class="spark" aria-hidden="true" style="left:55%;top:93%;font-size:20px;animation-delay:2s">✦</i><header><b>Katie’s Exercise Therapy</b><small>xoxo from your favourite unlicensed medical professional</small></header><h1>What’s hurting?</h1>'+Object.keys(PARTS).map(k=>`<a class="link part" href="#${k}">${PARTS[k]}</a>`).join('')+'<a class="link plain" href="#calendar">See my calendar</a>';
+ else app.innerHTML='<i class="spark" aria-hidden="true" style="left:5%;top:3%;font-size:22px;animation-delay:0s">✦</i><i class="spark" aria-hidden="true" style="left:88%;top:6%;font-size:30px;animation-delay:0.7s">✦</i><i class="spark" aria-hidden="true" style="left:12%;top:17%;font-size:14px;animation-delay:1.4s">✦</i><i class="spark" aria-hidden="true" style="left:78%;top:19%;font-size:18px;animation-delay:0.3s">✦</i><i class="spark" aria-hidden="true" style="left:93%;top:42%;font-size:14px;animation-delay:1.8s">✦</i><i class="spark" aria-hidden="true" style="left:3%;top:55%;font-size:20px;animation-delay:1s">✦</i><i class="spark" aria-hidden="true" style="left:84%;top:84%;font-size:24px;animation-delay:1.5s">✦</i><i class="spark" aria-hidden="true" style="left:10%;top:88%;font-size:16px;animation-delay:0.5s">✦</i><i class="spark" aria-hidden="true" style="left:55%;top:93%;font-size:20px;animation-delay:2s">✦</i><header><b>Katie’s Exercise Therapy</b><small>'+note()+'</small></header><div class="hero"><h1>What’s hurting?</h1>'+DOG+'</div>'+Object.keys(PARTS).map(k=>`<a class="link part" href="#${k}">${PARTS[k]}</a>`).join('')+'<a class="link plain" href="#calendar">See my calendar</a>';
  scrollTo(0,0);
 }
 function calendar(){
